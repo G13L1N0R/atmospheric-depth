@@ -12,7 +12,8 @@ final class RegionMap
 	private static final int SURFACE_X = 960, SURFACE_Y = 2048, SURFACE_TOP = 4224, SURFACE_SCALE = 4;
 	private static final int BELOW_Y = 1216, BELOW_SCALE = 8;
 
-	private final int[][] surface, below;
+	/** shortcut: a byte holds 127 moods, use a short when there are more */
+	private final byte[][] surface, below;
 	/** Underground places where the emptiness around a cave is black, the same as with RuneLite's Skybox plugin. */
 	private final BufferedImage dark;
 	private final int open, cave;
@@ -41,25 +42,25 @@ final class RegionMap
 			&& (column < 0 || column >= dark.getWidth() || row < 0 || row >= dark.getHeight() || (dark.getRGB(column, dark.getHeight() - 1 - row) & 0xFF) == 0);
 	}
 
-	private static int pick(int[][] map, int column, int row, int outside)
+	private static int pick(byte[][] map, int column, int row, int outside)
 	{
 		return column < 0 || column >= map.length || row < 0 || row >= map[0].length ? outside : map[column][row];
 	}
 
-	private static int[][] load(String file, List<Mood> moods)
+	private static byte[][] load(String file, List<Mood> moods)
 	{
 		BufferedImage image = ImageUtil.loadImageResource(RegionMap.class, file);
-		Map<Integer, Integer> byColor = new HashMap<>();
+		Map<Integer, Byte> byColor = new HashMap<>();
 		for (int i = 0; i < moods.size(); i++)
 		{
-			byColor.put(moods.get(i).map, i);
+			byColor.put(moods.get(i).map, (byte) i);
 		}
-		int[][] map = new int[image.getWidth()][image.getHeight()];
+		byte[][] map = new byte[image.getWidth()][image.getHeight()];
 		for (int x = 0; x < map.length; x++)
 		{
 			for (int y = 0; y < map[x].length; y++)
 			{
-				map[x][y] = byColor.getOrDefault(image.getRGB(x, map[x].length - 1 - y) & 0xFFFFFF, 0);
+				map[x][y] = byColor.getOrDefault(image.getRGB(x, map[x].length - 1 - y) & 0xFFFFFF, (byte) 0);
 			}
 		}
 		return map;
